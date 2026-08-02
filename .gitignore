@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+
+# Env / secrets
+.env
+
+# HF datasets/models cache, checkpoints, notebooks scratch
+.cache/
+*.ipynb_checkpoints/
+checkpoints/
+outputs/
+wandb/
+
+# OS
+.DS_Store
+Thumbs.db
