@@ -4,3 +4,7 @@ python-dotenv>=1.0.1
 scikit-learn>=1.6.1
 sklearn-crfsuite
 spacy>=3.8.5
+pytesseract>=0.3.13
+fastapi>=0.118.0
+uvicorn>=0.30.0
+python-multipart>=0.0.9

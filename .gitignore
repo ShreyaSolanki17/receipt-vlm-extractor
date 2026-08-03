@@ -15,6 +15,9 @@ checkpoints/
 outputs/
 wandb/
 
+# trained model artifact - regenerate with `python -m scripts.train_crf`
+models/
+
 # OS
 .DS_Store
 Thumbs.db
