@@ -1,0 +1,68 @@
+{
+  "baseline": {
+    "subtotal": {
+      "exact_match_rate": 0.67,
+      "avg_similarity": 0.7771981351981352
+    },
+    "tax": {
+      "exact_match_rate": 0.63,
+      "avg_similarity": 0.7952241092241092
+    },
+    "service_charge": {
+      "exact_match_rate": 0.91,
+      "avg_similarity": 0.9479040404040404
+    },
+    "discount": {
+      "exact_match_rate": 0.94,
+      "avg_similarity": 0.9443181818181818
+    },
+    "total": {
+      "exact_match_rate": 0.78,
+      "avg_similarity": 0.8361445221445222
+    },
+    "cash": {
+      "exact_match_rate": 0.9,
+      "avg_similarity": 0.9308366013071896
+    },
+    "change": {
+      "exact_match_rate": 0.7,
+      "avg_similarity": 0.7426111111111111
+    },
+    "line_items": {
+      "avg_f1": 0.0
+    }
+  },
+  "crf": {
+    "subtotal": {
+      "exact_match_rate": 0.95,
+      "avg_similarity": 0.9571428571428571
+    },
+    "tax": {
+      "exact_match_rate": 0.96,
+      "avg_similarity": 0.9754545454545455
+    },
+    "service_charge": {
+      "exact_match_rate": 0.97,
+      "avg_similarity": 0.97625
+    },
+    "discount": {
+      "exact_match_rate": 0.98,
+      "avg_similarity": 0.98
+    },
+    "total": {
+      "exact_match_rate": 0.96,
+      "avg_similarity": 0.9788034188034187
+    },
+    "cash": {
+      "exact_match_rate": 0.99,
+      "avg_similarity": 0.9971428571428571
+    },
+    "change": {
+      "exact_match_rate": 0.98,
+      "avg_similarity": 0.9908571428571429
+    },
+    "line_items": {
+      "avg_f1": 0.9231065162907268
+    }
+  }
+}
