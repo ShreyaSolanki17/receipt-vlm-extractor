@@ -4,11 +4,8 @@ import re
 _MONEY_RE = re.compile(r"^-?\d[\d,.]*$")
 
 
-def word2features(words: list[str], bboxes: list[list[int]], i: int) -> dict:
+def word2features(words: list[str], bboxes: list[list[int]], i: int, use_bbox: bool = True) -> dict:
     word = words[i]
-    x0, y0, x1, y1 = bboxes[i]
-    doc_max_x = max(b[2] for b in bboxes)
-    doc_max_y = max(b[3] for b in bboxes)
 
     features = {
         "bias": 1.0,
@@ -19,34 +16,43 @@ def word2features(words: list[str], bboxes: list[list[int]], i: int) -> dict:
         "word.isupper": word.isupper(),
         "word.istitle": word.istitle(),
         "word.len": len(word),
-        "bbox.x0_rel": round(x0 / doc_max_x, 2),
-        "bbox.y0_rel": round(y0 / doc_max_y, 2),
-        "bbox.width": x1 - x0,
         "BOS": i == 0,
         "EOS": i == len(words) - 1,
     }
 
+    if use_bbox:
+        x0, y0, x1, _ = bboxes[i]
+        doc_max_x = max(b[2] for b in bboxes)
+        doc_max_y = max(b[3] for b in bboxes)
+        features.update({
+            "bbox.x0_rel": round(x0 / doc_max_x, 2),
+            "bbox.y0_rel": round(y0 / doc_max_y, 2),
+            "bbox.width": x1 - x0,
+        })
+
     if i > 0:
-        prev, (_, py0, _, _) = words[i - 1], bboxes[i - 1]
+        prev = words[i - 1]
         features.update({
             "-1:word.lower": prev.lower(),
             "-1:word.is_money": bool(_MONEY_RE.match(prev)),
-            "-1:same_line": abs(y0 - py0) < 10,
         })
+        if use_bbox:
+            features["-1:same_line"] = abs(bboxes[i][1] - bboxes[i - 1][1]) < 10
 
     if i < len(words) - 1:
-        nxt, (_, ny0, _, _) = words[i + 1], bboxes[i + 1]
+        nxt = words[i + 1]
         features.update({
             "+1:word.lower": nxt.lower(),
             "+1:word.is_money": bool(_MONEY_RE.match(nxt)),
-            "+1:same_line": abs(y0 - ny0) < 10,
         })
+        if use_bbox:
+            features["+1:same_line"] = abs(bboxes[i][1] - bboxes[i + 1][1]) < 10
 
     return features
 
 
-def sent2features(words: list[str], bboxes: list[list[int]]) -> list[dict]:
-    return [word2features(words, bboxes, i) for i in range(len(words))]
+def sent2features(words: list[str], bboxes: list[list[int]], use_bbox: bool = True) -> list[dict]:
+    return [word2features(words, bboxes, i, use_bbox) for i in range(len(words))]
 
 
 if __name__ == "__main__":
