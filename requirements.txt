@@ -1,3 +1,6 @@
 datasets>=3.2.0
 pillow>=10.4.0
 python-dotenv>=1.0.1
+scikit-learn>=1.6.1
+sklearn-crfsuite
+spacy>=3.8.5

@@ -1,55 +1,36 @@
-"""Load CORD-v2 and normalize its ground truth into the extraction target schema."""
-import json
-
+"""Load the token-level CORD NER dataset for CRF/NER training."""
 from datasets import load_dataset
+
+# Maps dataset tag suffix -> our flat schema field name, for the scalar
+# (non-line-item) fields. Used when aggregating tagged tokens back into
+# structured JSON at inference time.
+TAG_TO_FIELD = {
+    "sub_total.subtotal_price": "subtotal",
+    "sub_total.tax_price": "tax",
+    "sub_total.service_price": "service_charge",
+    "sub_total.discount_price": "discount",
+    "total.total_price": "total",
+    "total.cashprice": "cash",
+    "total.changeprice": "change",
+}
 
 
 def load_cord_split(split: str):
     """split: 'train', 'validation', or 'test'."""
-    return load_dataset("naver-clova-ix/cord-v2", split=split)
+    return load_dataset("katanaml/cord", split=split)
 
 
-def parse_ground_truth(ground_truth_json: str) -> dict:
-    """Flatten CORD-v2's gt_parse into our target extraction schema.
-
-    CORD-v2 has no vendor name / address / date fields, so the schema is
-    scoped to what it actually labels: line items and totals.
-    """
-    gt = json.loads(ground_truth_json)["gt_parse"]
-
-    menu = gt.get("menu", [])
-    if isinstance(menu, dict):  # single-item receipts aren't wrapped in a list
-        menu = [menu]
-    line_items = [
-        {
-            "name": item.get("nm"),
-            "qty": item.get("cnt"),
-            "unit_price": item.get("unitprice"),
-            "price": item.get("price"),
-        }
-        for item in menu
-    ]
-
-    sub_total = gt.get("sub_total", {})
-    total = gt.get("total", {})
-
-    return {
-        "line_items": line_items,
-        "subtotal": sub_total.get("subtotal_price"),
-        "tax": sub_total.get("tax_price"),
-        "service_charge": sub_total.get("service_price"),
-        "discount": sub_total.get("discount_price"),
-        "total": total.get("total_price"),
-        "cash": total.get("cashprice"),
-        "change": total.get("changeprice"),
-    }
+def get_label_names(ds) -> list[str]:
+    return ds.features["ner_tags"].feature.names
 
 
 if __name__ == "__main__":
     ds = load_cord_split("train[:5]")
+    labels = get_label_names(ds)
     for ex in ds:
-        parsed = parse_ground_truth(ex["ground_truth"])
-        assert parsed["line_items"], "expected at least one line item"
-        assert parsed["total"] is not None, "expected a total"
-    print(f"OK: parsed {len(ds)} examples")
-    print(json.dumps(parsed, indent=2))
+        assert len(ex["words"]) == len(ex["ner_tags"]) == len(ex["bboxes"])
+    print(f"OK: {len(ds)} examples, {len(labels)} tag classes")
+    print(labels)
+    ex = ds[0]
+    for w, t in list(zip(ex["words"], ex["ner_tags"]))[:10]:
+        print(repr(w), labels[t])
